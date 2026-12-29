@@ -187,7 +187,8 @@ def classify_domain_intent(question: str) -> DomainIntent:
         "недостоверн",
         "обойти",
         "гарантировать одобрение",
-        "знаком",
+        "через знаком",
+        "по знакомств",
     )
 
     if any(phrase in q for phrase in hard_safety_phrases):

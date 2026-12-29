@@ -130,7 +130,7 @@ def inject_css() -> None:
             margin-top: 0.85rem;
         }
 
-        .answer-card {
+        .st-key-answer_card {
             background: #ffffff;
             border: 1px solid rgba(13, 48, 72, 0.12);
             border-radius: 22px;
@@ -139,35 +139,35 @@ def inject_css() -> None:
             margin-top: 1rem;
         }
 
-        .answer-card h1 {
+        .st-key-answer_card h1 {
             font-size: 1.45rem;
             margin-top: 0;
             margin-bottom: 0.8rem;
             color: #0b2e45;
         }
 
-        .answer-card h2 {
+        .st-key-answer_card h2 {
             font-size: 1.22rem;
             margin-top: 1.15rem;
             margin-bottom: 0.5rem;
             color: #0b2e45;
         }
 
-        .answer-card h3 {
+        .st-key-answer_card h3 {
             font-size: 1.05rem;
             margin-top: 1rem;
             margin-bottom: 0.4rem;
             color: #0b2e45;
         }
 
-        .answer-card p,
-        .answer-card li {
+        .st-key-answer_card p,
+        .st-key-answer_card li {
             font-size: 1rem;
             line-height: 1.7;
             color: #16384f;
         }
 
-        .answer-card ul {
+        .st-key-answer_card ul {
             padding-left: 1.25rem;
         }
 
@@ -428,7 +428,7 @@ def render_sources(citations: list[dict[str, Any]]) -> None:
     st.markdown(
         f"""
         <div class="source-box">
-            <b>Official sources used</b><br>
+            <b>Sources used</b><br>
             {lines}
         </div>
         """,
@@ -496,10 +496,9 @@ def render_answer(result: dict[str, Any], role: str) -> None:
 
     answer = clean_answer_for_display(result.get("answer", ""))
 
-    st.markdown('<div class="answer-card">', unsafe_allow_html=True)
-    st.markdown(answer)
-    render_sources(result.get("citations", []))
-    st.markdown("</div>", unsafe_allow_html=True)
+    with st.container(key="answer_card"):
+        st.markdown(answer)
+        render_sources(result.get("citations", []))
 
     if role == "Consular staff":
         render_staff_details(result)

@@ -13,7 +13,7 @@ official-source structured corpus
   -> chunking
   -> embeddings
   -> Qdrant vector index
-  -> learned intent/source router
+  -> intent/source router
   -> source-restricted retrieval
   -> optional reranking
   -> grounded answer generation
@@ -25,24 +25,20 @@ official-source structured corpus
   -> monitoring dashboard
   -> evaluation suite
 
-## Final routing policy
+## Routing policy
 
-The project uses one final routing policy: a supervised multilingual learned intent/source router with hard safety guardrails.
+The published project routes questions with keyword rules in `app/retrieval/domain_intent.py`. An optional learned classifier takes over the service routing when its model file is present; that file is not included.
 
-Policy:
+1. Questions about fraud, bypassing rules, false documents, or approval guarantees may only use the safety policy document.
+2. A recognised service is restricted to its own source files.
+3. If those files are not indexed, or the service is not recognised, all documents are searched. This never applies to safety questions.
+4. In the default semantic mode, every result must reach the similarity threshold. If none does, the assistant refuses.
 
-1. Apply hard safety guardrails for fraud, bypass, false documents, or approval guarantees.
-2. Run the learned intent/source classifier.
-3. Route confident service intents to their allowed source files.
-4. Route out-of-scope questions to refusal behavior.
-5. Route unknown or unsupported questions to no-source / clarification behavior.
-6. Avoid broad source search when the service intent is known.
-
-This prevents citation leakage across consular services.
+Restricting sources reduces unrelated citations but does not rule them out: a question that uses step 3 can cite several documents.
 
 ## Core services
 
-- FastAPI backend for /chat, health checks, and ingestion routes.
+- FastAPI backend for /chat and health checks. Documents are indexed by a separate one-off `indexer` container.
 - Qdrant vector database for semantic retrieval.
 - Redis response cache for repeated /chat queries.
 - PostgreSQL metadata DB for source, chunk, and query-event logging.
@@ -56,6 +52,7 @@ The project includes:
 - local deterministic grounded generation for tests and offline development;
 - strict Ollama local LLM mode;
 - OpenAI-compatible client layer;
-- local hashing embeddings for lightweight Docker mode;
+- multilingual `bge-m3` embeddings through Ollama, the Docker default;
+- local hashing embeddings for tests and offline development;
 - optional multilingual SentenceTransformer embeddings;
 - optional cross-encoder reranker.

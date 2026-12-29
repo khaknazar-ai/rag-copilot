@@ -1,6 +1,6 @@
 services:
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.21.0
     container_name: rag_qdrant
     ports:
       - "127.0.0.1:6333:6333"
@@ -32,6 +32,8 @@ services:
     build: .
     image: rag-copilot-app:local
     container_name: rag_api
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - qdrant
       - redis
@@ -45,9 +47,9 @@ services:
       QDRANT_HOST: qdrant
       QDRANT_PORT: 6333
       QDRANT_COLLECTION: rag_documents
-      EMBEDDING_PROVIDER: local
-      EMBEDDING_MODEL: hashing
-      EMBEDDING_DIM: 384
+      EMBEDDING_PROVIDER: ollama
+      EMBEDDING_MODEL: bge-m3
+      RETRIEVAL_SCORE_THRESHOLD: 0.50
       RERANKER_PROVIDER: none
       CACHE_PROVIDER: redis
       REDIS_HOST: redis
@@ -63,7 +65,7 @@ services:
       POSTGRES_CONNECT_TIMEOUT_SECONDS: 3
       LLM_PROVIDER: ollama
       OLLAMA_BASE_URL: http://host.docker.internal:11434
-      OLLAMA_MODEL: qwen2.5:1.5b
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:1.5b}"
       OLLAMA_TIMEOUT_SECONDS: 120
     command: >
       python -m uvicorn app.api.main:app
@@ -110,6 +112,8 @@ services:
     profiles: ["ingest"]
     image: rag-copilot-app:local
     container_name: rag_indexer
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - qdrant
       - redis
@@ -121,9 +125,10 @@ services:
       QDRANT_HOST: qdrant
       QDRANT_PORT: 6333
       QDRANT_COLLECTION: rag_documents
-      EMBEDDING_PROVIDER: local
-      EMBEDDING_MODEL: hashing
-      EMBEDDING_DIM: 384
+      EMBEDDING_PROVIDER: ollama
+      EMBEDDING_MODEL: bge-m3
+      RETRIEVAL_SCORE_THRESHOLD: 0.50
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
       RERANKER_PROVIDER: none
       CACHE_PROVIDER: redis
       REDIS_HOST: redis

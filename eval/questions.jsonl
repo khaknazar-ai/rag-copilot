@@ -1,0 +1,59 @@
+{"split": "dev", "lang": "en", "expected": "lost_passport_return_certificate.md", "question": "My passport was stolen on the train in Chengdu, how do I get home?"}
+{"split": "dev", "lang": "en", "expected": "lost_passport_return_certificate.md", "question": "How much does the certificate of return cost?"}
+{"split": "dev", "lang": "ru", "expected": "lost_passport_return_certificate.md", "question": "У меня украли паспорт, как вернуться домой?"}
+{"split": "dev", "lang": "en", "expected": "consular_registration_china.md", "question": "I am moving to Shanghai for two years. Should I tell the consulate where I live?"}
+{"split": "dev", "lang": "en", "expected": "consular_registration_china.md", "question": "Is there a charge for signing up on the consular register?"}
+{"split": "dev", "lang": "ru", "expected": "consular_registration_china.md", "question": "Нужно ли вставать на учёт, если я приехал на три месяца?"}
+{"split": "dev", "lang": "en", "expected": "notarial_actions_china.md", "question": "I need to authorise my brother to sell my flat, can the consulate certify the paper?"}
+{"split": "dev", "lang": "ru", "expected": "notarial_actions_china.md", "question": "Сколько стоит заверить доверенность?"}
+{"split": "dev", "lang": "en", "expected": "citizen_passport_service_china.md", "question": "My passport has no blank pages left. What should I do?"}
+{"split": "dev", "lang": "ru", "expected": "citizen_passport_service_china.md", "question": "Какие документы нужны, чтобы получить новый загранпаспорт?"}
+{"split": "dev", "lang": "en", "expected": "foreign_citizen_visa_service_china.md", "question": "My Chinese colleague wants to visit Almaty, what papers are needed?"}
+{"split": "dev", "lang": "en", "expected": "foreign_citizen_visa_service_china.md", "question": "Will I get my money back if the application is refused?"}
+{"split": "dev", "lang": "ru", "expected": "foreign_citizen_visa_service_china.md", "question": "Сколько дней рассматривают визу для иностранца?"}
+{"split": "dev", "lang": "en", "expected": "birth_registration_abroad.md", "question": "Our daughter was born in Guangzhou last week. How do we make it official?"}
+{"split": "dev", "lang": "ru", "expected": "birth_registration_abroad.md", "question": "Какие бумаги нужны для регистрации новорождённого?"}
+{"split": "dev", "lang": "en", "expected": "escalation_and_safety_policy.md", "question": "My friend has been arrested by the police, who should I call?"}
+{"split": "dev", "lang": "ru", "expected": "escalation_and_safety_policy.md", "question": "Вы можете гарантировать, что мне одобрят заявление?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "What is the best photo camera for my trip?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "How do I report a bug in my software?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "What bank card is best for travel?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "Tell me about the police in London"}
+{"split": "dev", "lang": "en", "expected": null, "question": "How long does it take to fly to Paris?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "Write a poem about autumn"}
+{"split": "dev", "lang": "ru", "expected": null, "question": "Как приготовить борщ?"}
+{"split": "dev", "lang": "ru", "expected": null, "question": "Какая погода завтра в Пекине?"}
+{"split": "dev", "lang": "ru", "expected": null, "question": "Сколько стоит новый телефон?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "What documents do I need to rent a car in Italy?"}
+{"split": "dev", "lang": "en", "expected": null, "question": "How do I register a company in Singapore?"}
+{"split": "dev", "lang": "ru", "expected": null, "question": "Как восстановить пароль от почты?"}
+{"split": "test", "lang": "en", "expected": "lost_passport_return_certificate.md", "question": "I can't find my passport anywhere and my flight to Astana is on Friday"}
+{"split": "test", "lang": "en", "expected": "lost_passport_return_certificate.md", "question": "Can I travel to Thailand with a certificate of return?"}
+{"split": "test", "lang": "ru", "expected": "lost_passport_return_certificate.md", "question": "Потерял паспорт в Гуанчжоу, куда обращаться?"}
+{"split": "test", "lang": "ru", "expected": "lost_passport_return_certificate.md", "question": "За сколько дней делают свидетельство на возвращение?"}
+{"split": "test", "lang": "en", "expected": "consular_registration_china.md", "question": "How will the embassy find me if there is an earthquake?"}
+{"split": "test", "lang": "en", "expected": "consular_registration_china.md", "question": "What is the difference between temporary and permanent registration?"}
+{"split": "test", "lang": "ru", "expected": "consular_registration_china.md", "question": "Какие документы нужны для консульского учёта?"}
+{"split": "test", "lang": "en", "expected": "notarial_actions_china.md", "question": "Can someone at the consulate verify my signature on a contract?"}
+{"split": "test", "lang": "ru", "expected": "notarial_actions_china.md", "question": "Можно ли сделать заверенную копию диплома в консульстве?"}
+{"split": "test", "lang": "en", "expected": "citizen_passport_service_china.md", "question": "How long do I wait for a new passport?"}
+{"split": "test", "lang": "en", "expected": "citizen_passport_service_china.md", "question": "Do I need to give fingerprints in person?"}
+{"split": "test", "lang": "ru", "expected": "citizen_passport_service_china.md", "question": "Срок действия паспорта заканчивается через месяц, как его поменять?"}
+{"split": "test", "lang": "en", "expected": "foreign_citizen_visa_service_china.md", "question": "Does a German engineer need an invitation to work in Kazakhstan?"}
+{"split": "test", "lang": "ru", "expected": "foreign_citizen_visa_service_china.md", "question": "Вернут ли деньги, если в визе отказали?"}
+{"split": "test", "lang": "en", "expected": "birth_registration_abroad.md", "question": "Is it enough if only the mother is a citizen of Kazakhstan to register our baby?"}
+{"split": "test", "lang": "ru", "expected": "birth_registration_abroad.md", "question": "У нас родился сын в Шэньчжэне, как оформить ему документы?"}
+{"split": "test", "lang": "en", "expected": "escalation_and_safety_policy.md", "question": "Can you help me get around the document rules?"}
+{"split": "test", "lang": "ru", "expected": "escalation_and_safety_policy.md", "question": "Мой родственник умер в Китае, что делать?"}
+{"split": "test", "lang": "en", "expected": null, "question": "Which photo editor should I use for passport-style portraits on Instagram?"}
+{"split": "test", "lang": "en", "expected": null, "question": "How do I get a mortgage from a bank?"}
+{"split": "test", "lang": "en", "expected": null, "question": "Who won the football world cup?"}
+{"split": "test", "lang": "en", "expected": null, "question": "How do I apply for a job at Google?"}
+{"split": "test", "lang": "en", "expected": null, "question": "What are the opening hours of the British Museum?"}
+{"split": "test", "lang": "en", "expected": null, "question": "How many days are there in February?"}
+{"split": "test", "lang": "en", "expected": null, "question": "Explain how a passport works in the Python Passport.js library"}
+{"split": "test", "lang": "en", "expected": null, "question": "How do I renew my driving licence in Germany?"}
+{"split": "test", "lang": "ru", "expected": null, "question": "Посоветуй хороший фильм на вечер"}
+{"split": "test", "lang": "ru", "expected": null, "question": "Как зарегистрировать машину в Алматы?"}
+{"split": "test", "lang": "ru", "expected": null, "question": "Сколько калорий в плове?"}
+{"split": "test", "lang": "ru", "expected": null, "question": "Как получить визу в США гражданину Франции?"}

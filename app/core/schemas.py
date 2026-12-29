@@ -15,13 +15,3 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     citations: list[Citation]
-
-
-class IngestRequest(BaseModel):
-    data_dir: str = "data/raw"
-
-
-class IngestResponse(BaseModel):
-    indexed_documents: int
-    indexed_chunks: int
-    processed_path: str

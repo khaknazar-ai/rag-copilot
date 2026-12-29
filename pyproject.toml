@@ -21,7 +21,7 @@ dependencies = [
     "pandas>=2.2.0",
     "requests>=2.32.0",
     "tqdm>=4.66.0",
-    "streamlit>=1.37.0",
+    "streamlit>=1.39.0",
 ]
 
 [project.optional-dependencies]
@@ -33,3 +33,7 @@ ml = [
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

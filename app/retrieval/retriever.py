@@ -1,9 +1,16 @@
 from app.core.config import settings
-from app.ingestion.embeddings import BaseEmbeddingClient, get_embedding_client
+from app.ingestion.embeddings import (
+    BaseEmbeddingClient,
+    LocalHashingEmbeddingClient,
+    get_embedding_client,
+)
 from app.retrieval.domain_intent import DomainIntent, classify_domain_intent
 from app.retrieval.lexical import lexical_overlap_terms
 from app.retrieval.reranker import BaseReranker, get_reranker
 from app.retrieval.vector_store import QdrantVectorStore
+
+
+MAX_CHUNKS_PER_SOURCE = 3
 
 
 class Retriever:
@@ -17,13 +24,14 @@ class Retriever:
     4. Apply intent-based source filtering.
     5. Optionally rerank candidates with a cross-encoder.
     6. Apply lexical / intent relevance guards.
-    7. Deduplicate sources and return a compact evidence set.
+    7. Merge chunks by source and return a compact evidence set.
 
     Why this design?
 
     - Vector search gives fast candidate retrieval.
     - Intent routing prevents citation pollution across similar services.
     - Lexical guard reduces false positives for weak local embeddings.
+    - Semantic embeddings use a similarity threshold instead of word overlap.
     - Optional cross-encoder reranking improves Top-1 precision in quality mode.
     """
 
@@ -43,6 +51,9 @@ class Retriever:
             settings.retrieval_score_threshold
             if score_threshold is None
             else score_threshold
+        )
+        self.semantic_embeddings = not isinstance(
+            self.embedding_client, LocalHashingEmbeddingClient
         )
         self.lexical_min_overlap_terms = (
             settings.lexical_min_overlap_terms
@@ -89,6 +100,12 @@ class Retriever:
         candidate["lexical_overlap_terms"] = sorted(overlap_terms)
         candidate["domain_intent"] = intent.name
 
+        # Semantic scores are comparable across languages and wording, so the
+        # threshold decides alone, even when the router recognised a service.
+        if self.semantic_embeddings:
+            candidate["intent_source_match"] = self._has_known_intent(intent)
+            return score >= self.score_threshold
+
         # If the service intent explicitly points to an official source,
         # we accept that source even when lexical overlap is low.
         #
@@ -111,20 +128,29 @@ class Retriever:
 
         return False
 
-    def _deduplicate_by_source(self, chunks: list[dict]) -> list[dict]:
-        seen_sources = set()
-        deduplicated = []
+    def _merge_by_source(self, chunks: list[dict]) -> list[dict]:
+        """
+        Return one result per source, ranked by its best chunk.
+
+        The text joins the best chunks of that source in document order, so
+        facts outside the single closest chunk still reach the answer.
+        """
+        by_source: dict[str | None, list[dict]] = {}
 
         for chunk in chunks:
-            source = chunk.get("source")
+            by_source.setdefault(chunk.get("source"), []).append(chunk)
 
-            if source in seen_sources:
-                continue
+        merged = []
 
-            seen_sources.add(source)
-            deduplicated.append(chunk)
+        for source_chunks in by_source.values():
+            kept = sorted(
+                source_chunks[:MAX_CHUNKS_PER_SOURCE],
+                key=lambda chunk: chunk.get("chunk_index") or 0,
+            )
+            text = "\n\n".join(chunk.get("text", "") for chunk in kept)
+            merged.append({**source_chunks[0], "text": text})
 
-        return deduplicated
+        return merged
 
     def retrieve(self, question: str, top_k: int | None = None) -> list[dict]:
         if not question.strip():
@@ -144,10 +170,22 @@ class Retriever:
             top_k=self._candidate_pool_size(effective_top_k),
         )
 
-        candidates = self._filter_by_intent(
+        routed = self._filter_by_intent(
             candidates=candidates,
             intent=intent,
         )
+
+        # The keyword router may pick a document that is not indexed. Search the
+        # other documents then, still guarded by the similarity threshold. Never
+        # do this for safety questions: they must not reach service documents.
+        if (
+            self.semantic_embeddings
+            and not routed
+            and intent.name != "safety_escalation"
+        ):
+            intent = DomainIntent(name="unknown", allowed_sources=())
+        else:
+            candidates = routed
 
         if not candidates:
             return []
@@ -170,7 +208,7 @@ class Retriever:
             ):
                 filtered_results.append(candidate)
 
-        filtered_results = self._deduplicate_by_source(filtered_results)
+        filtered_results = self._merge_by_source(filtered_results)
 
         if self._has_known_intent(intent):
             return filtered_results[: max(1, len(intent.allowed_sources))]

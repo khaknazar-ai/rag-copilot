@@ -1,7 +1,9 @@
 import hashlib
+import json
 import math
 import re
 from abc import ABC, abstractmethod
+from urllib import request
 
 from app.core.config import settings
 
@@ -101,6 +103,44 @@ class SentenceTransformerEmbeddingClient(BaseEmbeddingClient):
         return self.embed_texts([text])[0]
 
 
+class EmbeddingServiceError(RuntimeError):
+    """The embedding backend could not produce vectors."""
+
+
+class OllamaEmbeddingClient(BaseEmbeddingClient):
+    """
+    Local multilingual semantic embeddings through Ollama.
+
+    Reuses the Ollama service that already generates answers, so the Docker
+    image does not need PyTorch.
+    """
+
+    def __init__(self, base_url: str, model: str, timeout_seconds: int = 120) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.timeout_seconds = timeout_seconds
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        req = request.Request(
+            url=f"{self.base_url}/api/embed",
+            data=json.dumps({"model": self.model, "input": texts}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        try:
+            with request.urlopen(req, timeout=self.timeout_seconds) as response:
+                return json.loads(response.read())["embeddings"]
+        except OSError as exc:
+            raise EmbeddingServiceError(
+                f"Could not get embeddings from Ollama at {self.base_url}. "
+                f"Make sure Ollama is running and run: ollama pull {self.model}"
+            ) from exc
+
+    def embed_query(self, text: str) -> list[float]:
+        return self.embed_texts([text])[0]
+
+
 class OpenAIEmbeddingClient(BaseEmbeddingClient):
     """
     OpenAI embedding provider.
@@ -144,6 +184,13 @@ def get_embedding_client() -> BaseEmbeddingClient:
     if provider in {"sentence_transformers", "sentence-transformers", "sbert"}:
         return SentenceTransformerEmbeddingClient(
             model_name=settings.embedding_model,
+        )
+
+    if provider == "ollama":
+        return OllamaEmbeddingClient(
+            base_url=settings.ollama_base_url,
+            model=settings.embedding_model,
+            timeout_seconds=settings.ollama_timeout_seconds,
         )
 
     if provider == "openai":

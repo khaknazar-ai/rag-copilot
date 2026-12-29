@@ -31,8 +31,7 @@ ollama_*_payload.json
 ollama_*_response*.json
 ollama_processor_test_payload.json
 
-# Keep local-only test and working documents out of accidental additions
-tests/
+# Keep local-only working documents out of accidental additions
 docs/product_spec.md
 docs/next_steps.md
 docs/evaluation_results/

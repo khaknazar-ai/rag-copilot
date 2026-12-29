@@ -8,17 +8,18 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
-COPY requirements-docker.txt ./
+COPY requirements-docker.txt constraints.txt ./
 
-RUN python -m pip install --upgrade pip setuptools wheel \
-    && python -m pip install -r requirements-docker.txt
+RUN python -m pip install -r requirements-docker.txt -c constraints.txt
 
 COPY app ./app
 COPY docs/architecture.md docs/evaluation.md docs/limitations.md ./docs/
 COPY data/source_manifest.json ./data/source_manifest.json
+COPY eval ./eval
+COPY .streamlit ./.streamlit
 COPY frontend ./frontend
 COPY scripts/ask.py scripts/ingest_documents.py scripts/index_chunks.py ./scripts/
-COPY scripts/init_metadata_db.py scripts/search_qdrant.py scripts/wait_for_services.py ./scripts/
+COPY scripts/init_metadata_db.py scripts/measure_retrieval.py scripts/search_qdrant.py scripts/wait_for_services.py ./scripts/
 COPY README.md ./README.md
 
 EXPOSE 8000

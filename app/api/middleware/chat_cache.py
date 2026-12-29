@@ -66,7 +66,7 @@ class ChatResponseCacheMiddleware(BaseHTTPMiddleware):
             embedding_provider=settings.embedding_provider,
             embedding_model=settings.embedding_model,
             reranker_provider=settings.reranker_provider,
-            llm_provider=settings.llm_provider,
+            llm_provider=f"{settings.llm_provider}:{settings.ollama_model}",
         )
 
         if cache_enabled:
