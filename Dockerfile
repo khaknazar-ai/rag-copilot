@@ -15,7 +15,6 @@ RUN python -m pip install --upgrade pip setuptools wheel \
 
 COPY app ./app
 COPY docs/architecture.md docs/evaluation.md docs/limitations.md ./docs/
-COPY docs/evaluation_results/ ./docs/evaluation_results/
 COPY data/source_manifest.json ./data/source_manifest.json
 COPY frontend ./frontend
 COPY scripts/ask.py scripts/ingest_documents.py scripts/index_chunks.py ./scripts/

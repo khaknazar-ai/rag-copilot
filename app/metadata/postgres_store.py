@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import settings
+from app.ingestion.loaders import read_text_file
 
 
 class BaseMetadataStore(ABC):
@@ -308,7 +309,7 @@ def get_metadata_store() -> BaseMetadataStore:
 
 def parse_frontmatter_metadata(path: Path) -> dict[str, Any]:
     metadata: dict[str, Any] = {}
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = read_text_file(path).splitlines()
 
     if not lines or lines[0].strip() != "---":
         return metadata

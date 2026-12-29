@@ -7,7 +7,14 @@ A FastAPI and Streamlit RAG demo for informational questions about Kazakhstan co
 Requirements: Python 3.11+, Docker Compose, and Ollama with `qwen2.5:1.5b` for grounded answers (`ollama pull qwen2.5:1.5b`).
 
 1. Copy `.env.example` to `.env` and set a local `POSTGRES_PASSWORD`.
-2. Add your own `.md` or `.txt` documents under `data/raw/`. The source corpus, evaluation datasets, tests, and model artifacts are not included. Use source filenames configured in `app/retrieval/domain_intent.py`, or update that routing policy for your documents.
+2. Add documents. To try the demo, copy the fictional samples:
+
+   ```powershell
+   New-Item -ItemType Directory -Force data/raw | Out-Null
+   Copy-Item -Recurse -Force data/sample/* data/raw/
+   ```
+
+   Or add your own `.md` or `.txt` files under `data/raw/`. The original source corpus, evaluation datasets and model artifacts are not included. Use source filenames configured in `app/retrieval/domain_intent.py`, or update that routing policy for your documents.
 3. Start the services and index your documents:
 
    ```powershell

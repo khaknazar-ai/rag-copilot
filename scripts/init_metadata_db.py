@@ -1,11 +1,12 @@
-import json
 from pathlib import Path
 
+from app.ingestion.chunk_io import load_chunks_jsonl
+from app.ingestion.loaders import SUPPORTED_EXTENSIONS
 from app.metadata.postgres_store import get_metadata_store, parse_frontmatter_metadata
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIR = PROJECT_ROOT / "data" / "raw" / "official_sources"
+SOURCE_DIR = PROJECT_ROOT / "data" / "raw"
 CHUNKS_PATH = PROJECT_ROOT / "data" / "processed" / "chunks.jsonl"
 
 
@@ -27,7 +28,11 @@ def infer_source_type(source_id: str | None) -> str:
 def sync_sources(store) -> int:
     count = 0
 
-    for path in sorted(SOURCE_DIR.glob("*.md")):
+    # Cover the same files as ingestion: every chunk references its source row.
+    for path in sorted(SOURCE_DIR.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+
         metadata = parse_frontmatter_metadata(path)
         relative_path = path.relative_to(PROJECT_ROOT).as_posix()
 
@@ -46,11 +51,7 @@ def sync_chunks(store) -> int:
 
     count = 0
 
-    for line in CHUNKS_PATH.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-
-        chunk = json.loads(line)
+    for chunk in load_chunks_jsonl(str(CHUNKS_PATH)):
         store.upsert_chunk_metadata(chunk)
         count += 1
 

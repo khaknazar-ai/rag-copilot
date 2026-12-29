@@ -1,3 +1,4 @@
+from app.cache.redis_cache import get_cache
 from app.core.config import settings
 from app.ingestion.chunk_io import load_chunks_jsonl
 from app.ingestion.embeddings import get_embedding_client
@@ -25,7 +26,10 @@ def main() -> None:
         recreate=True,
     )
 
+    cleared_answers = get_cache().clear_chat_responses()
+
     print("Qdrant indexing completed")
+    print(f"Cleared cached answers: {cleared_answers}")
     print(f"Qdrant mode: {settings.qdrant_mode}")
     print(f"Indexed chunks: {indexed_count}")
     print(f"Vector size: {len(vectors[0])}")

@@ -15,6 +15,10 @@ class BaseCache(ABC):
     def set_json(self, key: str, value: dict[str, Any], ttl_seconds: int | None = None) -> None:
         raise NotImplementedError
 
+    @abstractmethod
+    def clear_chat_responses(self) -> int:
+        raise NotImplementedError
+
 
 class NoOpCache(BaseCache):
     """
@@ -28,6 +32,9 @@ class NoOpCache(BaseCache):
 
     def set_json(self, key: str, value: dict[str, Any], ttl_seconds: int | None = None) -> None:
         return None
+
+    def clear_chat_responses(self) -> int:
+        return 0
 
 
 class RedisCache(BaseCache):
@@ -75,6 +82,11 @@ class RedisCache(BaseCache):
             time=effective_ttl,
             value=json.dumps(value, ensure_ascii=False),
         )
+
+    def clear_chat_responses(self) -> int:
+        """Drop cached /chat answers, which are stale once documents are reindexed."""
+        keys = list(self.client.scan_iter(match="chat:*"))
+        return self.client.delete(*keys) if keys else 0
 
 
 def normalize_question(question: str) -> str:
